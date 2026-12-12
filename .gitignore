@@ -1,0 +1,8 @@
+# Identifiants de laboratoire : à partager entre coéquipiers, pas dans Git
+01 Identifiants.txt
+# Fichiers de sauvegarde Packet Tracer / temporaires
+*.pkt.bak
+*~
+*.tmp
+.DS_Store
+Thumbs.db

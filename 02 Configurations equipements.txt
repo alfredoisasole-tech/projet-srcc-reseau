@@ -1,0 +1,450 @@
+PROJET SRCC - CONFIGURATIONS DES EQUIPEMENTS
+=============================================
+Fichier Packet Tracer : SRCC_Topologie.pkt
+Module de construction : SRCC_Builder.pts (Extensions > SRCC - ...)
+Identifiants : voir "01 Identifiants.txt"
+
+Etat : topologie construite, interfaces adressees, securite de base.
+A venir : routage (OSPF/EIGRP/RIP), services (DNS, e-mail, web, VoIP, Wi-Fi).
+
+=====================================================================
+1. PLAN D'ADRESSAGE (bloc 172.16.0.0/23, VLSM)
+=====================================================================
+Reseau                          Adresse            Masque             Passerelle
+DC Douala (utilisateurs, WiFi)  172.16.0.0/25      255.255.255.128    172.16.0.1
+DG Yaounde (utilisateurs)       172.16.0.128/26    255.255.255.192    172.16.0.129
+Ebolowa (utilisateurs)          172.16.0.192/26    255.255.255.192    172.16.0.193
+DRI Yagoua (utilisateurs)       172.16.1.0/27      255.255.255.224    172.16.1.1
+DAMR Kribi                      172.16.1.32/27     255.255.255.224    172.16.1.33
+DAJ Kribi                       172.16.1.64/27     255.255.255.224    172.16.1.65
+DG serveurs (messagerie, DNS)   172.16.1.96/28     255.255.255.240    172.16.1.97
+DC serveur web                  172.16.1.112/29    255.255.255.248    172.16.1.113
+Ebolowa IPBX (reserve VM)       172.16.1.120/29    255.255.255.248    172.16.1.121
+Ebolowa VOIX (VLAN 20)          172.16.1.192/26    255.255.255.192    172.16.1.193
+
+Liaisons serie (/30, 255.255.255.252)
+Yaounde - Douala                172.16.1.128/30    R-YDE .129  /  R-DLA .130
+Yaounde - Yagoua                172.16.1.132/30    R-YDE .133  /  R-YGA .134
+Yaounde - Ebolowa               172.16.1.136/30    R-YDE .137  /  R-EBO .138
+Yaounde - Kribi                 172.16.1.140/30    R-YDE .141  /  R-KRB .142
+Douala - Yagoua (secours)       172.16.1.144/30    R-DLA .145  /  R-YGA .146
+
+Non alloue : 172.16.1.148 a 172.16.1.191 (44 adresses)
+(172.16.1.192/26 attribue au VLAN voix d'Ebolowa)
+
+=====================================================================
+2. MATERIEL
+=====================================================================
+Routeurs : Cisco 2911 (3 ports Gigabit) + carte(s) HWIC-2T (2 ports serie)
+  R-YDE : 2 cartes HWIC-2T (4 liaisons serie)
+  R-DLA, R-YGA, R-KRB : 1 carte HWIC-2T
+  R-EBO : Cisco 2811 + carte WIC-2T (exception : seul modele de cette
+          version de Packet Tracer qui accepte telephony-service ;
+          la licence uck9 du 2911 ne s'active pas, le 4321 n'a que
+          securityk9)
+Switchs  : Cisco 2960-24TT
+Choix des liaisons serie : le 2911 n'accepte pas de carte Gigabit
+supplementaire dans Packet Tracer ; la liaison serie represente une
+ligne louee entre villes (WAN).
+
+=====================================================================
+3. ROUTEURS - INTERFACES
+=====================================================================
+[R-YDE] Direction Generale, Yaounde
+  Gi0/0    LAN-DG             172.16.0.129  /26  -> SW-DG Gi0/1
+  Gi0/1    LAN-SERVEURS-DG    172.16.1.97   /28  -> SW-SRV Gi0/1
+  S0/0/0   WAN-DOUALA         172.16.1.129  /30  -> R-DLA S0/0/0
+  S0/0/1   WAN-YAGOUA         172.16.1.133  /30  -> R-YGA S0/0/0
+  S0/1/0   WAN-EBOLOWA        172.16.1.137  /30  -> R-EBO S0/0/0
+  S0/1/1   WAN-KRIBI          172.16.1.141  /30  -> R-KRB S0/0/0
+
+[R-DLA] Direction Commerciale, Douala
+  Gi0/0    LAN-DC             172.16.0.1    /25  -> SW-DC Gi0/1
+  Gi0/1    LAN-WEB-DC         172.16.1.113  /29  -> SRV-WEB (cable croise)
+  S0/0/0   WAN-YAOUNDE        172.16.1.130  /30  -> R-YDE S0/0/0
+  S0/0/1   WAN-YAGOUA-SECOURS 172.16.1.145  /30  -> R-YGA S0/0/1
+
+[R-YGA] Direction Recherche et Innovation, Yagoua
+  Gi0/0    LAN-DRI            172.16.1.1    /27  -> SW-DRI Gi0/1
+  S0/0/0   WAN-YAOUNDE        172.16.1.134  /30  -> R-YDE S0/0/1
+  S0/0/1   WAN-DOUALA-SECOURS 172.16.1.146  /30  -> R-DLA S0/0/1
+
+[R-EBO] Centre de collecte, Ebolowa (Cisco 2811)
+  Fa0/0     TRUNK-SW-EBO      sans adresse       -> SW-EBO Gi0/1 (trunk)
+  Fa0/0.10  DATA-EBO (VLAN 10) 172.16.0.193 /26
+  Fa0/0.20  VOIX-EBO (VLAN 20) 172.16.1.193 /26
+  S0/0/0    WAN-YAOUNDE       172.16.1.138  /30  -> R-YDE S0/1/0
+
+[R-KRB] DAMR et DAJ, Kribi
+  Gi0/0    LAN-DAMR           172.16.1.33   /27  -> SW-DAMR Gi0/1
+  Gi0/1    LAN-DAJ            172.16.1.65   /27  -> SW-DAJ Gi0/1
+  S0/0/0   WAN-YAOUNDE        172.16.1.142  /30  -> R-YDE S0/1/1
+
+Configuration commune des routeurs (exemple R-YDE) :
+  enable
+  configure terminal
+  hostname R-YDE
+  no ip domain-lookup
+  ip domain-name srcc.cm
+  service password-encryption
+  enable secret Srcc@2026
+  username admin secret Srcc@2026
+  banner motd #Acces reserve au personnel autorise de la SRCC#
+  line console 0
+   password Srcc@2026
+   login
+  crypto key generate rsa general-keys modulus 1024
+  ip ssh version 2
+  line vty 0 4
+   login local
+   transport input ssh
+  interface GigabitEthernet0/0
+   description LAN-DG
+   ip address 172.16.0.129 255.255.255.192
+   no shutdown
+  interface Serial0/0/0
+   description WAN-DOUALA
+   ip address 172.16.1.129 255.255.255.252
+   clock rate 64000
+   no shutdown
+  (... meme schema pour chaque interface du tableau ci-dessus)
+  end
+  write memory
+
+Note : "clock rate" n'est accepte que du cote DCE du cable serie ;
+du cote DTE la commande est simplement refusee, sans effet.
+
+=====================================================================
+4. SWITCHS
+=====================================================================
+SW-DG   (Yaounde, utilisateurs) : Gi0/1 R-YDE, Fa0/1 PC-DG1, Fa0/2 PC-DG2
+SW-SRV  (Yaounde, serveurs)     : Gi0/1 R-YDE, Fa0/1 SRV-DG
+SW-DC   (Douala)                : Gi0/1 R-DLA, Fa0/1 PC-DC1, Fa0/2 PC-DC2, Fa0/3 AP-DC
+SW-DRI  (Yagoua)                : Gi0/1 R-YGA, Fa0/1 PC-DRI1, Fa0/2 PC-DRI2
+SW-EBO  (Ebolowa)               : Gi0/1 R-EBO, Fa0/1 PC-EBO1, Fa0/2 PC-EBO2,
+                                  Fa0/3 TEL-EBO1, Fa0/4 TEL-EBO2
+SW-DAMR (Kribi)                 : Gi0/1 R-KRB, Fa0/1 PC-DAMR1, Fa0/2 PC-DAMR2
+SW-DAJ  (Kribi)                 : Gi0/1 R-KRB, Fa0/1 PC-DAJ1, Fa0/2 PC-DAJ2
+
+Configuration commune des switchs (exemple SW-DG) :
+  enable
+  configure terminal
+  hostname SW-DG
+  no ip domain-lookup
+  ip domain-name srcc.cm
+  service password-encryption
+  enable secret Srcc@2026
+  username admin secret Srcc@2026
+  banner motd #Acces reserve au personnel autorise de la SRCC#
+  line console 0
+   password Srcc@2026
+   login
+  line vty 0 15
+   login local
+  end
+  write memory
+
+=====================================================================
+5. POSTES ET SERVEURS (adressage statique)
+=====================================================================
+Nom          Adresse        Masque             Passerelle
+PC-DG1       172.16.0.130   255.255.255.192    172.16.0.129
+PC-DG2       172.16.0.131   255.255.255.192    172.16.0.129
+SRV-DG       172.16.1.98    255.255.255.240    172.16.1.97   (DNS + messagerie, a configurer)
+PC-DC1       172.16.0.2     255.255.255.128    172.16.0.1
+PC-DC2       172.16.0.3     255.255.255.128    172.16.0.1
+SRV-WEB      172.16.1.114   255.255.255.248    172.16.1.113  (site web, a configurer)
+PC-DRI1      172.16.1.2     255.255.255.224    172.16.1.1
+PC-DRI2      172.16.1.3     255.255.255.224    172.16.1.1
+PC-EBO1      172.16.0.194   255.255.255.192    172.16.0.193
+PC-EBO2      172.16.0.195   255.255.255.192    172.16.0.193
+PC-DAMR1     172.16.1.34    255.255.255.224    172.16.1.33
+PC-DAMR2     172.16.1.35    255.255.255.224    172.16.1.33
+PC-DAJ1      172.16.1.66    255.255.255.224    172.16.1.65
+PC-DAJ2      172.16.1.67    255.255.255.224    172.16.1.65
+
+A configurer plus tard :
+  AP-DC et LAPTOP-DC1 (Wi-Fi Douala, carte sans fil du portable)
+  TEL-EBO1, TEL-EBO2 (alimentation et telephonie IP, Ebolowa)
+
+=====================================================================
+6. ROUTAGE : OSPF, processus 1, zone unique (area 0)
+=====================================================================
+Choix : OSPF (standard ouvert, convergence rapide, metrique basee sur
+le debit, evolutif). RIP ecarte (lent, limite a 15 sauts, ignore le
+debit) ; EIGRP valable mais d'origine proprietaire Cisco.
+
+Cout OSPF : 100 Mb/s / debit de l'interface
+  liaison serie (1544 kb/s) = 64     lien Gigabit = 1
+
+[R-YDE] router-id 1.1.1.1
+  router ospf 1
+   router-id 1.1.1.1
+   network 172.16.0.128 0.0.0.63 area 0
+   network 172.16.1.96 0.0.0.15 area 0
+   network 172.16.1.128 0.0.0.3 area 0
+   network 172.16.1.132 0.0.0.3 area 0
+   network 172.16.1.136 0.0.0.3 area 0
+   network 172.16.1.140 0.0.0.3 area 0
+   passive-interface GigabitEthernet0/0
+   passive-interface GigabitEthernet0/1
+
+[R-DLA] router-id 2.2.2.2
+  router ospf 1
+   router-id 2.2.2.2
+   network 172.16.0.0 0.0.0.127 area 0
+   network 172.16.1.112 0.0.0.7 area 0
+   network 172.16.1.128 0.0.0.3 area 0
+   network 172.16.1.144 0.0.0.3 area 0
+   passive-interface GigabitEthernet0/0
+   passive-interface GigabitEthernet0/1
+
+[R-YGA] router-id 3.3.3.3
+  router ospf 1
+   router-id 3.3.3.3
+   network 172.16.1.0 0.0.0.31 area 0
+   network 172.16.1.132 0.0.0.3 area 0
+   network 172.16.1.144 0.0.0.3 area 0
+   passive-interface GigabitEthernet0/0
+
+[R-EBO] router-id 4.4.4.4
+  router ospf 1
+   router-id 4.4.4.4
+   network 172.16.0.192 0.0.0.63 area 0
+   network 172.16.1.136 0.0.0.3 area 0
+   network 172.16.1.192 0.0.0.63 area 0
+   passive-interface FastEthernet0/0.10
+   passive-interface FastEthernet0/0.20
+
+[R-KRB] router-id 5.5.5.5
+  router ospf 1
+   router-id 5.5.5.5
+   network 172.16.1.32 0.0.0.31 area 0
+   network 172.16.1.64 0.0.0.31 area 0
+   network 172.16.1.140 0.0.0.3 area 0
+   passive-interface GigabitEthernet0/0
+   passive-interface GigabitEthernet0/1
+
+Le masque generique (wildcard) est l'inverse du masque :
+  255.255.255.224 -> 0.0.0.31 ; 255.255.255.252 -> 0.0.0.3
+passive-interface : le reseau du LAN est annonce, mais aucun message
+OSPF n'est envoye vers les postes (securite).
+
+=====================================================================
+7. TESTS REALISES (11/12/2026)
+=====================================================================
+R-YGA "show ip ospf neighbor" : voisins 1.1.1.1 (S0/0/0) et 2.2.2.2
+  (S0/0/1) en etat FULL.
+R-YGA "show ip route ospf" : 9 reseaux distants appris.
+  Vers 172.16.0.128/26 (LAN DG) : cout 65 via 172.16.1.133 (lien direct).
+Ping R-YGA -> PC-DG1 (172.16.0.130) : OK
+Ping R-YGA -> PC-DAJ1 (172.16.1.66, Kribi) : OK
+Ping PC-DC1 -> SRV-DG (172.16.1.98) : OK
+Tracert PC-DC1 -> SRV-DG : 172.16.0.1 -> 172.16.1.129 -> 172.16.1.98
+
+Test de redondance (Yagoua) :
+  1. shutdown de S0/0/0 sur R-YGA (lien direct vers Yaounde)
+  2. OSPF : voisin 1.1.1.1 passe a DOWN
+  3. Route vers 172.16.0.128/26 : cout 129 via 172.16.1.145 (Douala)
+  4. Ping R-YGA -> PC-DG1 : 100 % de reussite par le lien de secours
+  5. no shutdown : adjacence de nouveau FULL, retour automatique sur
+     le lien direct (cout 65)
+(Captures d'ecran a refaire pour le rapport.)
+
+=====================================================================
+8. SECURITE : ACL DE KRIBI (R-KRB)
+=====================================================================
+Exigence : DAMR et DAJ accedent uniquement a la Direction Generale,
+pour la messagerie. Choix : moindre privilege (niveau B), seuls les
+services de messagerie de SRV-DG (172.16.1.98) sont autorises.
+DAMR et DAJ sont isolees l'une de l'autre.
+
+ACL etendue nommee, placee pres de la source (entree des LAN de Kribi) :
+  ip access-list extended KRIBI-VERS-DG
+   remark Kribi : acces uniquement a la messagerie de la DG
+   10 permit udp any host 172.16.1.98 eq domain   (DNS, 53)
+   20 permit tcp any host 172.16.1.98 eq smtp     (envoi e-mail, 25)
+   30 permit tcp any host 172.16.1.98 eq pop3     (releve e-mail, 110)
+   40 permit tcp any host 172.16.1.98 eq www      (webmail, 80)
+   50 permit tcp any host 172.16.1.98 eq 443      (webmail chiffre)
+   60 permit icmp any host 172.16.1.98 echo       (diagnostic ping)
+   70 deny ip any any                             (refus explicite)
+  interface GigabitEthernet0/0
+   ip access-group KRIBI-VERS-DG in
+  interface GigabitEthernet0/1
+   ip access-group KRIBI-VERS-DG in
+
+Piege evite : "172.16.1.32 0.0.0.63" couvrirait 172.16.1.0 a .63 et
+donc aussi Yagoua (172.16.1.0/27) ; d'ou "any" en source, l'ACL etant
+appliquee en entree des seuls LAN de Kribi.
+
+Tests realises (11/12/2026) :
+  PC-DAMR1 -> SRV-DG (172.16.1.98)   : 4/4 reponses        AUTORISE
+  PC-DAMR1 -> PC-DG1 (172.16.0.130)  : "Destination host unreachable"
+                                       renvoye par 172.16.1.33  BLOQUE
+  PC-DAMR1 -> PC-DAJ1 (172.16.1.66)  : idem                 BLOQUE
+  PC-DRI1  -> PC-DAMR1 (172.16.1.34) : "Request timed out"
+                                       (reponse refusee)    BLOQUE
+  R-KRB "show access-lists" : ligne 60 = 4 correspondances,
+                              ligne 70 = 12 correspondances
+(Captures d'ecran a refaire pour le rapport.)
+
+=====================================================================
+9. SERVICES : DNS, MESSAGERIE, WEBMAIL (SRV-DG, 172.16.1.98)
+=====================================================================
+DNS (Services > DNS : On)
+  mail.srcc.cm     A   172.16.1.98    (messagerie + webmail, Yaounde)
+  www.srcc.local   A   172.16.1.114   (site vitrine, Douala)
+  DNS centralise sur SRV-DG : seul serveur joignable depuis Kribi (ACL).
+
+Postes : serveur DNS = 172.16.1.98 sur les 14 PC et les 2 serveurs
+  (regle par le module, commande "SRCC - 7. DNS des postes").
+
+EMAIL (Services > EMAIL)
+  SMTP : On   POP3 : On   Domaine : srcc.cm
+  Comptes : dg1, dc1, dri1, ebo1, damr1, daj1 (voir 01 Identifiants)
+  Clients (Desktop > Email) sur PC-DG1, PC-DC1, PC-DRI1, PC-EBO1,
+  PC-DAMR1, PC-DAJ1 : serveurs entrant/sortant = mail.srcc.cm
+
+HTTP (Services > HTTP)
+  index.html remplace par la page "SRCC - Messagerie d'entreprise",
+  accessible sur http://mail.srcc.cm. Le webmail complet (Roundcube)
+  sera deploye sur la VM avec le meme nom et la meme adresse.
+
+Limite de Packet Tracer : SMTP et POP3 circulent en clair (pas de TLS).
+Securite demontree ici par : authentification par compte, serveur dans
+un sous-reseau dedie, ACL de Kribi. Le chiffrement (TLS, HTTPS) sera
+demontre sur la VM.
+
+Tests realises (11/12/2026) :
+  PC-DAMR1 : nslookup mail.srcc.cm -> 172.16.1.98             OK
+  damr1 -> dg1 (SMTP depuis Kribi) : "Send Success"            OK
+  dg1 releve sa boite (POP3) : e-mail "Test Kribi" recu        OK
+  dg1 -> damr1 (reponse) puis releve depuis Kribi : recu       OK
+  dc1 -> ebo1 (Douala -> Ebolowa) : recu                       OK
+  PC-DAMR1 navigateur http://mail.srcc.cm : page affichee      OK
+  PC-DAMR1 navigateur http://www.srcc.local : Request Timeout  BLOQUE
+    (conforme : Kribi n'accede qu'a la messagerie de la DG)
+(Captures d'ecran a refaire pour le rapport.)
+
+=====================================================================
+10. SITE VITRINE www.srcc.local (SRV-WEB, 172.16.1.114, Douala)
+=====================================================================
+Services > HTTP : pages de demonstration de Packet Tracer supprimees,
+3 pages publiees (copies dans le dossier site_web/) :
+  index.html     Accueil : mission, atouts, chiffres cles
+  services.html  Recouvrement amiable et judiciaire, risques, conseil,
+                 demarche en 4 etapes
+  contact.html   Les 6 directions, horaires, messagerie
+Nom resolu par le DNS de SRV-DG (enregistrement A www.srcc.local).
+Le CMS (WordPress, PHP + MySQL) sera installe sur la VM avec le meme
+nom et la meme adresse ; Packet Tracer ne sait servir que des pages
+statiques.
+Remarque : .local est un nom interne, inconnu sur Internet. Il peut
+entrer en conflit avec mDNS (Bonjour) sur des postes reels ; on
+privilegie aujourd'hui un sous-domaine (intranet.srcc.cm) ou .internal.
+
+=====================================================================
+11. WI-FI ET DHCP DE DOUALA
+=====================================================================
+AP-DC (Config > Port 1) :
+  SSID SRCC-DC   Canal 6   WPA2-PSK   Chiffrement AES
+  Cle : voir 01 Identifiants
+  Pont entre le sans-fil et SW-DC (Fa0/3) : meme reseau 172.16.0.0/25.
+
+LAPTOP-DC1 : carte filaire remplacee par une carte WPC300N (appareil
+eteint, onglet Physical), Wireless0 : SSID SRCC-DC, WPA2-PSK, DHCP.
+
+DHCP sur R-DLA ("SRCC - 8. DHCP Douala") :
+  ip dhcp excluded-address 172.16.0.1 172.16.0.20
+  ip dhcp pool DOUALA
+   network 172.16.0.0 255.255.255.128
+   default-router 172.16.0.1
+   dns-server 172.16.1.98
+  Adresses .1 a .20 reservees (passerelle, PC fixes, AP, imprimantes) ;
+  le pool distribue .21 a .126 (106 adresses) pour les 100 employes
+  mobiles de Douala. PC-DC1 et PC-DC2 restent en statique (.2, .3).
+
+Tests realises (11/12/2026) :
+  R-DLA "show ip dhcp pool" : pool DOUALA, 126 adresses, 1 exclusion OK
+  LAPTOP-DC1 associe a SRCC-DC (lien sans fil vers AP-DC)        OK
+  Bail DHCP : 172.16.0.22/25, passerelle 172.16.0.1,
+              DNS 172.16.1.98                                    OK
+  LAPTOP-DC1 ping 172.16.0.1 : 4/4                               OK
+  LAPTOP-DC1 navigateur www.srcc.local : 3 pages, navigation     OK
+  PC-DG1 (Yaounde) navigateur www.srcc.local : page affichee     OK
+  (Kribi -> www.srcc.local : bloque par l'ACL, teste en section 9)
+(Captures d'ecran a refaire pour le rapport.)
+
+=====================================================================
+12. TELEPHONIE IP D'EBOLOWA (ToIP/VoIP)
+=====================================================================
+Correspondance avec l'enonce :
+  IPBX Asterisk/FreePBX  -> CME (Call Manager Express) sur R-EBO
+  Softphone X-Lite/Zoiper -> Cisco IP Communicator (PC Packet Tracer)
+  FreePBX + Zoiper reels : sur la VM (sous-reseau 172.16.1.120/29)
+
+VLAN voix separe (bonne pratique : QoS, isolement, capacite) :
+  VLAN 10 DATA-EBO : PC, 172.16.0.192/26
+  VLAN 20 VOIX-EBO : telephones, 172.16.1.192/26
+
+SW-EBO :
+  vlan 10 / name DATA-EBO
+  vlan 20 / name VOIX-EBO
+  interface range FastEthernet0/1 - 24
+   switchport mode access
+   switchport access vlan 10
+   switchport voice vlan 20
+  interface GigabitEthernet0/1
+   switchport mode trunk
+
+R-EBO (2811), routage inter-VLAN (router-on-a-stick) :
+  interface FastEthernet0/0
+   no ip address
+   no shutdown
+  interface FastEthernet0/0.10
+   encapsulation dot1Q 10
+   ip address 172.16.0.193 255.255.255.192
+  interface FastEthernet0/0.20
+   encapsulation dot1Q 20
+   ip address 172.16.1.193 255.255.255.192
+  ip dhcp excluded-address 172.16.1.193
+  ip dhcp pool VOIX-EBO
+   network 172.16.1.192 255.255.255.192
+   default-router 172.16.1.193
+   option 150 ip 172.16.1.193        (serveur TFTP des telephones = CME)
+  telephony-service
+   max-ephones 30
+   max-dn 30
+   ip source-address 172.16.1.193 port 2000
+   auto assign 1 to 30
+  ephone-dn 1 / number 1001   (TEL-EBO1)
+  ephone-dn 2 / number 1002   (TEL-EBO2)
+  ephone-dn 3 / number 1003   (reserve softphone PC-EBO1)
+
+Telephones 7960 : adaptateur secteur IP_PHONE_POWER_ADAPTER (onglet
+Physical) car le 2960-24TT ne fournit pas de PoE.
+
+Tests realises (11/12/2026) :
+  TEL-EBO1 enregistre, affiche 1001                              OK
+  TEL-EBO2 enregistre, affiche 1002                              OK
+  Appel 1001 -> 1002 : "Ring Out", "The phone is ringing",
+    decroche, "Connected"                                        OK
+  SW-EBO "show vlan brief" : Fa0/1-24 en VLAN 10 + voix 20       OK
+  SW-EBO "show interfaces trunk" : Gi0/1 trunk, VLAN 1,10,20     OK
+  R-EBO "show ip interface brief" : Fa0/0.10, Fa0/0.20, S0/0/0 up OK
+  PC-EBO1 -> SRV-DG (172.16.1.98) : 4/4                          OK
+  (Apres le remplacement du routeur, le PC gardait en cache ARP la
+   MAC de l'ancien 2911 : un ping depuis le routeur a corrige.)
+(Captures d'ecran a refaire pour le rapport.)
+
+Limites : appels vers les clients exterieurs = trunk SIP operateur,
+non simule dans Packet Tracer (perspective sur FreePBX). Softphone
+Cisco IP Communicator sur PC-EBO1 non encore teste (numero 1003
+reserve).
+
+=====================================================================
+13. RESTE A FAIRE
+=====================================================================
+- Softphone Cisco IP Communicator sur PC-EBO1 (1003), optionnel.
+- VM : messagerie reelle (Postfix/Dovecot/Roundcube), FreePBX, WordPress.
