@@ -1,0 +1,37 @@
+=== Paquets captures ===
+26
+
+=== HTTP (port 80) : requete et reponse en clair ===
+4	127.0.0.1	127.0.0.1	GET	/	
+6	127.0.0.1	127.0.0.1		/	200
+
+=== HTTP : corps lisible (extrait) ===
+<head><meta charset="UTF-8"><title>Intranet Securise - Microfinance CEP</title></head>
+    <h1 style="color:#1b365d;">Microfinance Cam-Epargne Plus (CEP)</h1>
+    <p>Bienvenue sur l'espace interne chiffre de CEP. Identifiant session : <strong>CEP-FIN-2026</strong>.</p>
+
+=== HTTPS (port 443) : poignee de main TLS ===
+14	127.0.0.1	127.0.0.1	1	0x0301
+16	127.0.0.1	127.0.0.1	2	0x0303,0x0303,0x0303,0x0303,0x0303,0x0303
+(1 = ClientHello, 2 = ServerHello, 11 = Certificate, 16 = ClientKeyExchange)
+
+=== HTTPS : donnees applicatives chiffrees ===
+16	22,20	73ce694617f610d9cce943af50b59b3124605afb97ceff1a815395689465999a824b93b137f9037a4
+18	20	7dd2561bd400bdd980ff252e6c2d68b25593ce32c0744a5ea7f032d47aaf693be516e2af280ffdf42dc6
+19		357f029779fc14240bd82af2ec14f4327699a01f03efd5335610bfbb651744bce5790037d4700923df9810
+20		2bececa5adee0a08d31c3c7c9ec225dc602c1b4726eba79d261b90e66fd9c0bfc045f564a9533a4cf63665
+21		46e0ed07a236594ffb90c61deb5314f4c6b19c5d885c7ff53d871555f666a1aa87ea0d40c729adf79bb746
+22		ee12316743a1b4a0a54164564ec74638020785bd6208d6b0833a00951b9f8e92386cf04a8ccc15646eb46d
+23		27117254387f64db3080aebbac36d86a184aa4
+25		d57bb911fd20133b993811cdccbf2317bcea44
+
+=== Recherche du texte CEP-FIN-2026 dans le flux HTTPS (doit etre vide) ===
+0
+
+=== Redirection apres restauration (curl -I http) ===
+HTTP/1.1 301 Moved Permanently
+Date: Tue, 15 Dec 2026 20:16:03 GMT
+Server: Apache/2.4.72 (Debian)
+Location: https://intranet.cep.local/
+Content-Type: text/html; charset=iso-8859-1
+

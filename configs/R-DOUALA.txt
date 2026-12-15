@@ -1,0 +1,115 @@
+! ====================================================================
+! R-DOUALA - Cisco 2911 - Agence Douala
+! Modules : 1 x HWIC-2T (slot 0), routeur ETEINT pour l'inserer
+! S0/0/0 = WAN1 principal, S0/0/1 = WAN5 secours (bonus). Cote DTE : pas de clock rate.
+! A coller dans l'onglet CLI. Repondre "no" au dialogue de configuration initiale.
+! Perimetre : configuration COMPLETE (adressage, VLAN/trunks ou sous-interfaces,
+!   DHCP relais, routage, securite, SSH). Mots de passe de labo : voir docs/journal_taches.md
+! ====================================================================
+! ====== BLOC 0 (R-SIEGE-YAOUNDE et R-DOUALA seulement) ======
+! A faire d'abord : "show version". Si "crypto isakmp" est refuse plus loin,
+! coller ce bloc SEUL, puis recoller le BLOC 1.
+!   enable
+!   configure terminal
+!   license boot module c2900 technology-package securityk9
+!   (repondre yes)
+!   end
+!   write memory
+!   reload
+! ====== BLOC 1 : configuration complete ======
+enable
+configure terminal
+hostname R-DOUALA
+no ip domain-lookup
+!
+! --- LAN : trunk vers SW-DOUALA (Gig0/1) ---
+interface GigabitEthernet0/0
+ description TRUNK_VERS_SW_DOUALA
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0.10
+ description GW_VLAN10_UTILISATEURS_DOUALA
+ encapsulation dot1Q 10
+ ip address 10.20.0.1 255.255.255.128
+ ip helper-address 10.20.1.99
+!
+interface GigabitEthernet0/0.99
+ description GW_VLAN99_GESTION_DOUALA
+ encapsulation dot1Q 99
+ ip address 10.20.1.177 255.255.255.248
+!
+! --- WAN ---
+interface Serial0/0/0
+ description WAN1_PRINCIPAL_VERS_SIEGE
+ ip address 10.20.1.146 255.255.255.252
+ no shutdown
+!
+interface Serial0/0/1
+ description WAN5_BONUS_SECOURS_VERS_SIEGE
+ ip address 10.20.1.162 255.255.255.252
+ no shutdown
+!
+! ---- OSPF zone 0 ----
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.99
+ network 10.20.0.0 0.0.0.127 area 0
+ network 10.20.1.176 0.0.0.7 area 0
+ network 10.20.1.144 0.0.0.3 area 0
+ exit
+!
+! ---- VPN IPsec Douala <-> Siege (WAN 1) ----
+crypto isakmp policy 10
+ encr aes
+ hash sha
+ authentication pre-share
+ group 2
+ lifetime 86400
+ exit
+crypto isakmp key cepvpn1 address 10.20.1.145
+crypto ipsec transform-set TS_CEP_VPN esp-aes esp-sha-hmac
+! (PT : transform-set sans sous-mode, "mode tunnel" est implicite)
+ip access-list extended ACL_VPN_DOUALA_SIEGE
+ permit ip 10.20.0.0 0.0.0.127 10.20.0.128 0.0.0.127
+ permit ip 10.20.0.0 0.0.0.127 10.20.1.96 0.0.0.31
+ exit
+crypto map CMAP_CEP_VPN 10 ipsec-isakmp
+ set peer 10.20.1.145
+ set transform-set TS_CEP_VPN
+ match address ACL_VPN_DOUALA_SIEGE
+ exit
+interface Serial0/0/0
+ crypto map CMAP_CEP_VPN
+ exit
+!
+! ---- BONUS : route flottante (AD 120) et VPN de secours via WAN 5 ----
+ip route 0.0.0.0 0.0.0.0 10.20.1.161 120
+crypto isakmp key cepvpn2 address 10.20.1.161
+crypto map CMAP_CEP_SECOURS 10 ipsec-isakmp
+ set peer 10.20.1.161
+ set transform-set TS_CEP_VPN
+ match address ACL_VPN_DOUALA_SIEGE
+ exit
+interface Serial0/0/1
+ crypto map CMAP_CEP_SECOURS
+ exit
+!
+! ---- SSH v2 uniquement, mots de passe simples de labo ----
+service password-encryption
+enable secret cep123
+username admin_cep privilege 15 secret cep123
+ip domain-name cep.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 10 0
+ exit
+!
+end
+write memory

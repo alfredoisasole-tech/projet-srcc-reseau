@@ -1,0 +1,41 @@
+Atteint : 1 http://security.debian.org/debian-security trixie-security InRelease
+Atteint : 2 http://deb.debian.org/debian trixie InRelease
+Atteint : 3 http://deb.debian.org/debian trixie-updates InRelease
+Lecture des listes de paquets…
+Lecture des listes de paquets…
+Construction de l'arbre des dépendances…
+Lecture des informations d'état…
+apache2 est déjà la version la plus récente (2.4.72-1~deb13u1).
+openssl est déjà la version la plus récente (3.5.10-1~deb13u1).
+tshark est déjà la version la plus récente (4.4.19-0+deb13u1).
+curl est déjà la version la plus récente (8.14.1-2+deb13u7).
+0 mis à jour, 0 nouvellement installés, 0 à enlever et 9 non mis à jour.
+.+.....+....+...........+....+..............+......+.+.........+......+...+...+..+++++++++++++++++++++++++++++++++++++++*..+.....+....+......+...+++++++++++++++++++++++++++++++++++++++*.............+...................+......+...........+...+.+......+.....+...+..................+....+.........+.....+.........+......+.........+...+...+.+..........................+.......+.....+.+.........+...+...+...........+....+.................+....+.....+.+..+..........+..+......+.......+.....+.......+.....+.....................+...+....+...++++++
+.......+...+++++++++++++++++++++++++++++++++++++++*.....+.....+...+.+......+...........+..........+.....+...+....+...............+...+...+..+....+........+.+..+..................+....+++++++++++++++++++++++++++++++++++++++*.......+.........+.....+....+..+..........+...+........+....+...+...+..+.+..+.......+............+.....+...+.+.....+......+.+...............+...+..+...............+.........+..........+...+........++++++
+-----
+Considering dependency mime for ssl:
+Module mime already enabled
+Considering dependency socache_shmcb for ssl:
+Module socache_shmcb already enabled
+Module ssl already enabled
+Module rewrite already enabled
+Site intranet.cep.local already enabled
+Site 000-default already disabled
+Syntax OK
+HTTP/1.1 301 Moved Permanently
+Date: Tue, 15 Dec 2026 20:15:52 GMT
+Server: Apache/2.4.72 (Debian)
+Location: https://intranet.cep.local/
+Content-Type: text/html; charset=iso-8859-1
+
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><title>Intranet Securise - Microfinance CEP</title></head>
+<body style="font-family: Arial, sans-serif; background:#f1f5f9; padding:40px;">
+  <div style="max-width:700px; margin:auto; background:white; padding:30px; border-radius:8px; border-top:6px solid #1b365d;">
+subject=C=CM, ST=Centre, L=Yaounde, O=Cam-Epargne Plus, OU=DSI, CN=intranet.cep.local
+issuer=C=CM, ST=Centre, L=Yaounde, O=Cam-Epargne Plus, OU=DSI, CN=intranet.cep.local
+notBefore=Dec 15 20:15:52 2026 GMT
+notAfter=Dec 15 20:15:52 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:intranet.cep.local

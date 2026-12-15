@@ -1,0 +1,39 @@
+! ====================================================================
+! R-FAI - Cisco 2911 - Simulation du fournisseur d'acces Internet
+! AUCUNE carte HWIC-2T : uniquement les ports integres Gig0/0 et Gig0/1
+! A coller dans l'onglet CLI. Repondre "no" au dialogue de configuration initiale.
+! Perimetre : configuration COMPLETE (adressage, VLAN/trunks ou sous-interfaces,
+!   DHCP relais, routage, securite, SSH). Mots de passe de labo : voir docs/journal_taches.md
+! ====================================================================
+enable
+configure terminal
+hostname R-FAI
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ description VERS_R_SIEGE_YAOUNDE_WAN4
+ ip address 10.20.1.158 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description VERS_SRV_PUBLIC_FAI
+ ip address 200.100.50.1 255.255.255.0
+ no shutdown
+!
+! ---- SSH v2 uniquement, mots de passe simples de labo ----
+service password-encryption
+enable secret cep123
+username admin_cep privilege 15 secret cep123
+ip domain-name cep.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 10 0
+ exit
+!
+end
+write memory

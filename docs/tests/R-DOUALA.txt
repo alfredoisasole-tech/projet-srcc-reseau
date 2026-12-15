@@ -1,0 +1,29 @@
+show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol 
+GigabitEthernet0/0     unassigned      YES NVRAM  up                    up 
+GigabitEthernet0/0.10  10.20.0.1       YES manual up                    up 
+GigabitEthernet0/0.99  10.20.1.177     YES manual up                    up 
+GigabitEthernet0/1     unassigned      YES NVRAM  administratively down down 
+GigabitEthernet0/2     unassigned      YES NVRAM  administratively down down 
+Serial0/0/0            10.20.1.146     YES manual up                    up 
+Serial0/0/1            10.20.1.162     YES manual up                    up 
+Vlan1                  unassigned      YES NVRAM  administratively down down
+R-DOUALA#
+show ip ospf neighbor
+
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+1.1.1.1           0   FULL/  -        00:00:35    10.20.1.145     Serial0/0/0
+R-DOUALA#
+
+show crypto isakmp sa
+IPv4 Crypto ISAKMP SA
+dst             src             state          conn-id slot status
+10.20.1.145     10.20.1.146     QM_IDLE           1082    0 ACTIVE
+
+
+IPv6 Crypto ISAKMP SA
+
+
+R-DOUALA#
+

@@ -1,0 +1,90 @@
+show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol 
+GigabitEthernet0/0     unassigned      YES NVRAM  up                    up 
+GigabitEthernet0/0.10  10.20.0.129     YES manual up                    up 
+GigabitEthernet0/0.20  10.20.1.97      YES manual up                    up 
+GigabitEthernet0/0.30  10.20.1.113     YES manual up                    up 
+GigabitEthernet0/0.99  10.20.1.169     YES manual up                    up 
+GigabitEthernet0/1     10.20.1.157     YES manual up                    up 
+GigabitEthernet0/2     unassigned      YES NVRAM  administratively down down 
+Serial0/0/0            10.20.1.145     YES manual up                    up 
+Serial0/0/1            10.20.1.149     YES manual up                    up 
+Serial0/1/0            10.20.1.153     YES manual up                    up 
+Serial0/1/1            10.20.1.161     YES manual up                    up 
+Vlan1                  unassigned      YES NVRAM  administratively down down
+R-SIEGE-YAOUNDE#
+show ip ospf neighbor
+
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+4.4.4.4           0   FULL/  -        00:00:35    10.20.1.154     Serial0/1/0
+2.2.2.2           0   FULL/  -        00:00:35    10.20.1.146     Serial0/0/0
+3.3.3.3           0   FULL/  -        00:00:35    10.20.1.150     Serial0/0/1
+R-SIEGE-YAOUNDE#
+
+show access-lists
+Extended IP access list ACL_FILTER_AGENCES
+    10 permit ospf any any (566 match(es))
+    20 permit udp host 10.20.1.146 host 10.20.1.145 eq isakmp (49 match(es))
+    30 permit udp host 10.20.1.146 host 10.20.1.145 eq non500-isakmp
+    40 permit esp host 10.20.1.146 host 10.20.1.145 (12 match(es))
+    50 permit udp host 10.20.1.162 host 10.20.1.161 eq isakmp
+    60 permit udp host 10.20.1.162 host 10.20.1.161 eq non500-isakmp
+    70 permit esp host 10.20.1.162 host 10.20.1.161
+    80 permit udp 10.20.0.0 0.0.255.255 host 10.20.1.98 eq domain (2 match(es))
+    90 permit tcp 10.20.0.0 0.0.255.255 host 10.20.1.98 eq domain
+    100 permit udp 10.20.0.0 0.0.255.255 host 10.20.1.99 eq bootps (4 match(es))
+    110 permit udp 10.20.0.0 0.0.255.255 host 10.20.1.99 eq bootpc
+    120 permit tcp 10.20.0.0 0.0.255.255 host 10.20.1.100 eq smtp
+    130 permit tcp 10.20.0.0 0.0.255.255 host 10.20.1.100 eq pop3
+    140 permit tcp 10.20.0.0 0.0.255.255 host 10.20.1.114 eq www (6 match(es))
+    150 permit tcp 10.20.0.0 0.0.255.255 host 10.20.1.114 eq 443
+    155 deny ip 10.20.0.0 0.0.255.255 10.20.0.0 0.0.255.255 (4 match(es))
+    160 permit ip 10.20.0.0 0.0.255.255 any (9 match(es))
+Extended IP access list ACL_DMZ_OUT
+    10 permit udp host 10.20.1.98 eq domain host 10.20.1.114
+    20 permit tcp any host 10.20.1.114 eq www (11 match(es))
+    30 permit tcp any host 10.20.1.114 eq 443
+    40 deny ip any any
+Extended IP access list ACL_DMZ_IN
+    10 permit tcp host 10.20.1.114 any established (6 match(es))
+    20 permit udp host 10.20.1.114 host 10.20.1.98 eq domain
+    25 deny ip 10.20.1.112 0.0.0.15 10.20.0.0 0.0.255.255
+    30 permit ip 10.20.1.112 0.0.0.15 any
+Extended IP access list ACL_NAT_PAT
+    10 deny ip 10.20.0.0 0.0.255.255 10.20.0.0 0.0.255.255
+    20 permit ip 10.20.0.0 0.0.255.255 any (10 match(es))
+Extended IP access list ACL_VPN_SIEGE_DOUALA
+    10 permit ip 10.20.0.128 0.0.0.127 10.20.0.0 0.0.0.127
+    20 permit ip 10.20.1.96 0.0.0.31 10.20.0.0 0.0.0.127
+
+R-SIEGE-YAOUNDE#
+R-SIEGE-YAOUNDE#
+show ip nat translations
+Pro  Inside global     Inside local       Outside local      Outside global
+tcp 10.20.1.157:1025   10.20.1.10:1025    200.100.50.10:80   200.100.50.10:80
+
+R-SIEGE-YAOUNDE#
+show ip nat statistics
+Total translations: 1 (0 static, 1 dynamic, 1 extended)
+Outside Interfaces: GigabitEthernet0/1
+Inside Interfaces: Serial0/0/0 , Serial0/0/1 , Serial0/1/0 , Serial0/1/1 , GigabitEthernet0/0.10 , GigabitEthernet0/0.20 , GigabitEthernet0/0.30 , GigabitEthernet0/0.99
+Hits: 9  Misses: 5
+Expired translations: 4
+Dynamic mappings:
+R-SIEGE-YAOUNDE#
+show crypto isakmp sa
+IPv4 Crypto ISAKMP SA
+dst             src             state          conn-id slot status
+10.20.1.146     10.20.1.145     QM_IDLE           1051    0 ACTIVE
+
+
+IPv6 Crypto ISAKMP SA
+
+
+R-SIEGE-YAOUNDE#
+
+show ip ssh
+SSH Enabled - version 2.0
+Authentication timeout: 60 secs; Authentication retries: 3
+R-SIEGE-YAOUNDE#

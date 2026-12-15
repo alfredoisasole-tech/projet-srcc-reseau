@@ -1,0 +1,63 @@
+! ====================================================================
+! R-GAROUA - Cisco 2911 - Agence Garoua
+! Modules : 1 x HWIC-2T (slot 0), routeur ETEINT pour l'inserer
+! S0/0/0 = WAN3 vers le Siege (cote DTE : pas de clock rate)
+! A coller dans l'onglet CLI. Repondre "no" au dialogue de configuration initiale.
+! Perimetre : configuration COMPLETE (adressage, VLAN/trunks ou sous-interfaces,
+!   DHCP relais, routage, securite, SSH). Mots de passe de labo : voir docs/journal_taches.md
+! ====================================================================
+enable
+configure terminal
+hostname R-GAROUA
+no ip domain-lookup
+!
+! --- LAN : trunk vers SW-GAROUA (Gig0/1) ---
+interface GigabitEthernet0/0
+ description TRUNK_VERS_SW_GAROUA
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0.10
+ description GW_VLAN10_UTILISATEURS_GAROUA
+ encapsulation dot1Q 10
+ ip address 10.20.1.65 255.255.255.224
+ ip helper-address 10.20.1.99
+!
+interface GigabitEthernet0/0.99
+ description GW_VLAN99_GESTION_GAROUA
+ encapsulation dot1Q 99
+ ip address 10.20.1.193 255.255.255.248
+!
+! --- WAN ---
+interface Serial0/0/0
+ description WAN3_VERS_SIEGE
+ ip address 10.20.1.154 255.255.255.252
+ no shutdown
+!
+! ---- OSPF zone 0 ----
+router ospf 1
+ router-id 4.4.4.4
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.99
+ network 10.20.1.64 0.0.0.31 area 0
+ network 10.20.1.192 0.0.0.7 area 0
+ network 10.20.1.152 0.0.0.3 area 0
+ exit
+!
+! ---- SSH v2 uniquement, mots de passe simples de labo ----
+service password-encryption
+enable secret cep123
+username admin_cep privilege 15 secret cep123
+ip domain-name cep.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 10 0
+ exit
+!
+end
+write memory
