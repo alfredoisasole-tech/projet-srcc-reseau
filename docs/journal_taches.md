@@ -77,6 +77,7 @@ Preuves : sorties `show` dans `docs/tests/<équipement>.txt`, captures dans `doc
 5. **Mot-clé `log` dans les ACL** : refusé par PT. Retiré dans `configs/R-SIEGE-YAOUNDE.txt` et réinséré par numéro de séquence.
 6. **Lecture des sorties par script** : `getOutput()` a un tampon limité ; les longues sorties (`show running-config`, `show ip route` du Siège, `show crypto ipsec sa`) sont tronquées. Les `running-config` ont donc été exportées par l'interface (Config > Export) et les SA IPsec capturées à l'écran.
 7. **Conséquence voulue de l'ACL `ACL_FILTER_AGENCES`** : la ligne `deny 10.20.0.0/16 → 10.20.0.0/16` bloque aussi les réponses ICMP. Depuis R-SIEGE-YAOUNDE, les pings vers les agences (test J1) échouent désormais. Pour les rejouer, ajouter temporairement `permit icmp any any echo-reply` avant la ligne 155, ou retirer l'`access-group` le temps du test.
+8. **Messagerie (16/12)** : le client mail des PC Packet Tracer refuse `douala@cep.local` (« Invalid email address entered ») et accepte `douala@cep.cm`. Le test SMTP/POP3 entre sites n'est donc pas encore prouvé. À décider : passer le domaine de SRV-MAIL et des 4 comptes en `cep.cm` (le DNS reste `cep.local`). La saisie du mot de passe de chaque compte dans le client mail est laissée au groupe.
 
 ## Scripts de module Packet Tracer (`docs/pt_scripts/`)
 
