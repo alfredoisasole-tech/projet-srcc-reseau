@@ -16,8 +16,9 @@ COUL = {  # type -> (remplissage, bordure)
     "serveur": ("#FCE4D6", "#C55A11"),
     "pc": ("#EDEDED", "#595959"),
     "nuage": ("#FFF2CC", "#BF9000"),
+    "parefeu": ("#F4CCCC", "#990000"),
 }
-TYPE_NOM = {"routeur": "Routeur Cisco 2911", "switch": "Switch Cisco 2960", "serveur": "Serveur", "pc": "PC", "nuage": ""}
+TYPE_NOM = {"routeur": "Routeur Cisco 2911", "switch": "Switch Cisco 2960", "serveur": "Serveur", "pc": "PC", "nuage": "", "parefeu": "Pare-feu (ACL)"}
 
 # Zones (x, y, l, h, titre, couleur de fond)
 ZONES = [
@@ -43,12 +44,16 @@ N = {
     "RDL": (4.05, 7.55, "routeur", "R-DOUALA", "OSPF RID 2.2.2.2\nVPN IPsec"),
     "SWDL": (1.65, 7.55, "switch", "SW-DOUALA", "SVI 10.20.1.178"),
     "PCDL": (1.65, 5.6, "pc", "PC-DOUALA1", "VLAN 10 — DHCP"),
+    "PCDL2": (3.05, 5.6, "pc", "PC-DOUALA2", "VLAN 10 — DHCP"),
     "RBF": (12.95, 8.75, "routeur", "R-BAFOUSSAM", "OSPF RID 3.3.3.3"),
     "SWBF": (15.05, 8.75, "switch", "SW-BAFOUSSAM", "SVI 10.20.1.186"),
     "PCBF": (15.05, 7.55, "pc", "PC-BAFOUSSAM1", "VLAN 10 — DHCP"),
+    "PCBF2": (13.75, 7.55, "pc", "PC-BAFOUSSAM2", "VLAN 10 — DHCP"),
     "RGA": (12.95, 5.45, "routeur", "R-GAROUA", "OSPF RID 4.4.4.4"),
     "SWGA": (15.05, 5.45, "switch", "SW-GAROUA", "SVI 10.20.1.194"),
     "PCGA": (15.05, 4.25, "pc", "PC-GAROUA1", "VLAN 10 — DHCP"),
+    "PCGA2": (13.75, 4.25, "pc", "PC-GAROUA2", "VLAN 10 — DHCP"),
+    "FW": (6.85, 6.1, "parefeu", "PARE-FEU", "ACL sur R-SIEGE-YAOUNDE\nfiltrage agences + DMZ"),
 }
 BW, BH = 1.55, 0.78  # taille des boites (pc/serveur un peu plus petits)
 
@@ -56,7 +61,7 @@ BW, BH = 1.55, 0.78  # taille des boites (pc/serveur un peu plus petits)
 # style : serie / serie2 / trunk / eth
 L = [
     ("RSG", "RDL", "serie", "WAN 1 — 10.20.1.144/30 — S0/0/0 .145 <-> .146\nOSPF zone 0 + tunnel VPN IPsec principal", (0, 0.32), [], 0.12),
-    ("RSG", "RDL", "serie2", "WAN 5 (bonus) — 10.20.1.160/30 — S0/1/1 .161 <-> S0/0/1 .162\nroutes flottantes AD 120 + VPN de secours", (0, -0.42), [], -0.12),
+    ("RSG", "RDL", "serie2", "WAN 5 (bonus) — 10.20.1.160/30 — S0/1/1 .161 <-> S0/0/1 .162\nroutes flottantes AD 120 + VPN de secours", (-0.8, -0.5), [], -0.12),
     ("RSG", "RBF", "serie", "WAN 2 — 10.20.1.148/30\nS0/0/1 .149 <-> S0/0/0 .150", (0.75, -0.5), [], 0),
     ("RSG", "RGA", "serie", "WAN 3 — 10.20.1.152/30\nS0/1/0 .153 <-> S0/0/0 .154", (-0.15, -0.3), [], 0),
     ("RSG", "RFAI", "eth", "WAN 4 — 10.20.1.156/30\nG0/1 .157 (PAT outside) <-> .158", (1.45, 0.48), [], 0),
@@ -68,6 +73,10 @@ L = [
     ("SWDL", "PCDL", "eth", "", (0, 0), [], 0),
     ("SWBF", "PCBF", "eth", "", (0, 0), [], 0),
     ("SWGA", "PCGA", "eth", "", (0, 0), [], 0),
+    ("SWDL", "PCDL2", "eth", "", (0, 0), [], 0),
+    ("SWBF", "PCBF2", "eth", "", (0, 0), [], 0),
+    ("SWGA", "PCGA2", "eth", "", (0, 0), [], 0),
+    ("FW", "RSG", "fw", "", (0, 0), [], 0),
     ("SWSG", "DNS", "eth", "", (0, 0), [], 0),
     ("SWSG", "DHCP", "eth", "", (0, 0), [], 0),
     ("SWSG", "MAIL", "eth", "", (0, 0), [], 0),
@@ -80,19 +89,23 @@ STYLE = {  # couleur, epaisseur (pt), tirets
     "serie2": ("#ED7D31", 2.25, True),
     "trunk": ("#2E75B6", 2.5, False),
     "eth": ("#404040", 1.0, False),
+    "fw": ("#990000", 1.5, True),
 }
 
 TITRE = "Microfinance Cam-Épargne Plus (CEP) — Architecture réseau multi-sites"
 SOUS_TITRE = "Groupe Dabare-Technology — UCAC-ICAM — Maquette Cisco Packet Tracer — Décembre 2026"
 LEGENDE = [("serie", "Liaison série WAN (HWIC-2T)"), ("serie2", "Liaison de secours WAN 5 (bonus)"),
-           ("trunk", "Trunk 802.1Q (router-on-a-stick)"), ("eth", "Ethernet (accès / FAI)")]
+           ("trunk", "Trunk 802.1Q (router-on-a-stick)"), ("eth", "Ethernet (accès / FAI)"),
+           ("fw", "Fonction pare-feu portée par le routeur du Siège")]
 NOTES = ("Plan d'adressage 10.20.0.0/16 (VLSM)  •  OSPF processus 1, zone 0, route par défaut redistribuée (O*E2)\n"
          "DHCP centralisé (10.20.1.99) via ip helper-address  •  DNS cep.local (10.20.1.98)  •  "
-         "ACL_FILTER_AGENCES / ACL_DMZ  •  PAT vers 10.20.1.157  •  SSH v2 sur les 9 équipements")
+         "Pare-feu : ACL_FILTER_AGENCES / ACL_DMZ  •  PAT vers 10.20.1.157  •  SSH v2 sur les 9 équipements")
 
 
 def taille(k):
     t = N[k][2]
+    if t == "parefeu":
+        return 1.6, 0.78
     if t in ("pc", "serveur"):
         return 1.15, 0.72
     return BW, BH
@@ -184,6 +197,8 @@ def dessiner(cible):
     for x, y, w, h, t, f in ZONES:
         cible.rect(x, y, w, h, f, "#A6A6A6", t, size=8.5, bold=True, round_=0.12, lw=1, dash=True, tcolor="#404040",
                    valign=0)
+    cible.rect(9.12, 2.3, 1.26, 1.5, "#FDEDEC", "#990000", "DMZ protégée\nACL_DMZ_IN / OUT", size=6.5, bold=True,
+               round_=0.06, lw=1.25, dash=True, tcolor="#990000", valign=2)
     for p1, p2, st, lab, off in segments():
         col, lw, dash = STYLE[st]
         cible.line(p1, p2, col, lw, dash)
@@ -201,16 +216,16 @@ def dessiner(cible):
         cible.rect(x - w / 2, y - h / 2, w, h, f, b, nom + "\n" + det, size=sz, bold=False, round_=0.08, lw=1.5)
     # legende
     lx, ly = 0.45, 0.35
-    cible.rect(lx, ly, 4.7, 1.8, "#FFFFFF", "#7F7F7F", "", lw=0.75)
-    cible.rect(lx + 0.05, ly + 1.52, 4.6, 0.25, "#FFFFFF", "#FFFFFF", "Légende", size=9, bold=True, nofill=True, lw=0)
+    cible.rect(lx, ly, 4.7, 2.06, "#FFFFFF", "#7F7F7F", "", lw=0.75)
+    cible.rect(lx + 0.05, ly + 1.78, 4.6, 0.25, "#FFFFFF", "#FFFFFF", "Légende", size=9, bold=True, nofill=True, lw=0)
     for i, (st, txt) in enumerate(LEGENDE):
-        yy = ly + 1.38 - i * 0.26
+        yy = ly + 1.64 - i * 0.26
         col, lw, dash = STYLE[st]
         cible.line((lx + 0.15, yy), (lx + 0.85, yy), col, lw, dash)
         cible.rect(lx + 0.95, yy - 0.1, 3.6, 0.2, "#FFFFFF", "#FFFFFF", txt, size=8, nofill=True, lw=0, halign=0)
-    for i, t in enumerate(["routeur", "switch", "serveur", "pc"]):
+    for i, t in enumerate(["routeur", "switch", "serveur", "pc", "parefeu"]):
         f, b = COUL[t]
-        cible.rect(lx + 0.15 + i * 1.12, ly + 0.07, 1.02, 0.22, f, b, TYPE_NOM[t].replace("Cisco ", ""), size=6.5, lw=1)
+        cible.rect(lx + 0.1 + i * 0.9, ly + 0.07, 0.84, 0.22, f, b, TYPE_NOM[t].replace("Cisco ", ""), size=6.5, lw=1)
     cible.rect(5.45, 0.35, 10.75, 1.2, "#F2F2F2", "#BFBFBF", NOTES, size=8, round_=0.05, lw=0.75)
 
 
@@ -311,6 +326,8 @@ class PdfCible:
             tot = lh * len(lines)
             if valign == 0:
                 ytop = (y + h) * k - 4 - size
+            elif valign == 2:
+                ytop = y * k + 4 + (len(lines) - 1) * lh
             else:
                 ytop = (y + h / 2) * k + tot / 2 - size
             for i, s in enumerate(lines):
@@ -352,4 +369,10 @@ def ecrire_pdf(chemin):
 if __name__ == "__main__":
     ecrire_vsdx(os.path.join(ICI, "CEP_Schema_Reseau.vsdx"))
     ecrire_pdf(os.path.join(ICI, "CEP_Schema_Reseau.pdf"))
+    try:
+        import pymupdf
+        d = pymupdf.open(os.path.join(ICI, "CEP_Schema_Reseau.pdf"))
+        d[0].get_pixmap(dpi=150).save(os.path.join(ICI, "CEP_Schema_Reseau.png"))
+    except ImportError:
+        print("pymupdf absent : PNG non regenere")
     print("OK : CEP_Schema_Reseau.vsdx et CEP_Schema_Reseau.pdf")

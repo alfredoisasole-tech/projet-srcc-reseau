@@ -1,7 +1,7 @@
 // ============================================================================
 // Projet CEP - Etape 1 : construction de la topologie dans Packet Tracer 9
 // A lancer via Extensions > Scripting > New PT Script Module > onglet Script Engine > Run File
-// Cree : 5 routeurs 2911, 4 switchs 2960-24TT, 5 serveurs, 6 PC, cartes HWIC-2T, cables (table 2.1)
+// Cree : 5 routeurs 2911, 4 switchs 2960-24TT, 5 serveurs, 9 PC (2 par site minimum), cartes HWIC-2T, cables (table 2.1)
 // Les messages de suivi s'affichent dans la fenetre Debug du module de script.
 // ============================================================================
 function log(m) { try { dprint(m + "\n"); } catch (e) {} }
@@ -34,7 +34,10 @@ var DEVICES = [
   ["PC-ADMIN",        T_PC, "PC-PT", 700, 580],
   ["PC-DOUALA1",      T_PC, "PC-PT", 60, 400],
   ["PC-BAFOUSSAM1",   T_PC, "PC-PT", 1000, 150],
-  ["PC-GAROUA1",      T_PC, "PC-PT", 1000, 450]
+  ["PC-GAROUA1",      T_PC, "PC-PT", 1000, 450],
+  ["PC-DOUALA2",      T_PC, "PC-PT", 160, 420],
+  ["PC-BAFOUSSAM2",   T_PC, "PC-PT", 1000, 230],
+  ["PC-GAROUA2",      T_PC, "PC-PT", 1000, 530]
 ];
 
 // 1. Creation et renommage
@@ -90,7 +93,10 @@ var LINKS = [
   ["PC-ADMIN",    "FastEthernet0", "SW-SIEGE-YAOUNDE", "FastEthernet0/21", C_STRAIGHT],
   ["PC-DOUALA1",    "FastEthernet0", "SW-DOUALA",    "FastEthernet0/1", C_STRAIGHT],
   ["PC-BAFOUSSAM1", "FastEthernet0", "SW-BAFOUSSAM", "FastEthernet0/1", C_STRAIGHT],
-  ["PC-GAROUA1",    "FastEthernet0", "SW-GAROUA",    "FastEthernet0/1", C_STRAIGHT]
+  ["PC-GAROUA1",    "FastEthernet0", "SW-GAROUA",    "FastEthernet0/1", C_STRAIGHT],
+  ["PC-DOUALA2",    "FastEthernet0", "SW-DOUALA",    "FastEthernet0/2", C_STRAIGHT],
+  ["PC-BAFOUSSAM2", "FastEthernet0", "SW-BAFOUSSAM", "FastEthernet0/2", C_STRAIGHT],
+  ["PC-GAROUA2",    "FastEthernet0", "SW-GAROUA",    "FastEthernet0/2", C_STRAIGHT]
 ];
 for (var j = 0; j < LINKS.length; j++) {
   var l = LINKS[j], ok = false;
@@ -112,7 +118,7 @@ setIp("SRV-MAIL",    "10.20.1.100", "255.255.255.240", "10.20.1.97",  "10.20.1.9
 setIp("SRV-WEB-DMZ", "10.20.1.114", "255.255.255.240", "10.20.1.113", "10.20.1.98");
 setIp("SRV-PUBLIC-FAI", "200.100.50.10", "255.255.255.0", "200.100.50.1", "10.20.1.98");
 setIp("PC-ADMIN", "10.20.1.171", "255.255.255.248", "10.20.1.169", "10.20.1.98");
-var dhcpPcs = ["PC-SIEGE1", "PC-DOUALA1", "PC-BAFOUSSAM1", "PC-GAROUA1"];
+var dhcpPcs = ["PC-SIEGE1", "PC-DOUALA1", "PC-BAFOUSSAM1", "PC-GAROUA1", "PC-DOUALA2", "PC-BAFOUSSAM2", "PC-GAROUA2"];
 for (var m = 0; m < dhcpPcs.length; m++) {
   try { net.getDevice(dhcpPcs[m]).getPort("FastEthernet0").setDhcpClientFlag(true); log("DHCP active sur " + dhcpPcs[m]); }
   catch (e) { log("ERREUR DHCP " + dhcpPcs[m] + " : " + e); }

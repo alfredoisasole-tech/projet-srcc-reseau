@@ -37,6 +37,8 @@ Dernière mise à jour : 2026-12-15. Soutenance : 2026-12-18. Remise Moodle (dev
 | 17 | 2026-12-15 | VM VirtualBox `CEP-VM-Intranet` (Debian 13, installation automatique, SSH par clé) | Fait : voir `docs/vm_linux/README_VM.md` |
 | 18 | 2026-12-15 | Intranet HTTPS sur la VM (`docs/vm_linux/01_installer_intranet_https.sh`) : Apache2, certificat OpenSSL auto-signé, redirection 80 → 443 | Fait (Syntax OK, 301 vers https) |
 | 19 | 2026-12-15 | Test J3-T6 (`02_test_J3-T6.sh`), preuves dans `docs/vm_linux/preuves/` | Réussi |
+| 20 | 2026-12-16 | Ajout de PC-DOUALA2, PC-BAFOUSSAM2, PC-GAROUA2 (le sujet exige au moins 2 PC par site), à la main dans Packet Tracer : PC-PT, port Fa0/2 du switch de l'agence (VLAN 10), DHCP. `01_topologie.js` mis à jour | Fait : 10.20.0.11, 10.20.1.11, 10.20.1.71 ; ping 4/4 de PC-DOUALA2 vers 200.100.50.10. Captures `J1_topologie_2PC_par_site.jpg`, `J2_PC-DOUALA2_DHCP_ping_FAI.jpg` |
+| 21 | 2026-12-16 | Schéma Visio : 3 PC ajoutés, symbole pare-feu (ACL sur R-SIEGE-YAOUNDE) et zone « DMZ protégée » autour de SRV-WEB-DMZ | Fait |
 
 ## Comptes de messagerie (SRV-MAIL, labo)
 
@@ -57,7 +59,7 @@ Preuves : sorties `show` dans `docs/tests/<équipement>.txt`, captures dans `doc
 | J1 – SVI VLAN 99 | OK : 10.20.1.170, .178, .186, .194 up/up |
 | J2 – Voisins OSPF | OK : R-SIEGE voit 2.2.2.2, 3.3.3.3, 4.4.4.4 en FULL |
 | J2 – Route par défaut | OK : `O*E2 0.0.0.0/0` sur R-BAFOUSSAM et R-GAROUA |
-| J2 – DHCP (relais `ip helper-address`) | OK : PC-SIEGE1 10.20.0.135, PC-DOUALA1 10.20.0.11, PC-BAFOUSSAM1 10.20.1.10, PC-GAROUA1 10.20.1.70 (passerelle et DNS 10.20.1.98 corrects) |
+| J2 – DHCP (relais `ip helper-address`) | OK : PC-SIEGE1 10.20.0.135, PC-DOUALA1 10.20.0.10 (le 16/12), PC-BAFOUSSAM1 10.20.1.10, PC-GAROUA1 10.20.1.70 ; 2e PC par agence : PC-DOUALA2 10.20.0.11, PC-BAFOUSSAM2 10.20.1.11, PC-GAROUA2 10.20.1.71 (passerelle et DNS 10.20.1.98 corrects) |
 | J3-T2 – ACL agences | OK : intranet accessible depuis Douala et Garoua ; ping de PC-GAROUA1 vers PC-SIEGE1 refusé (« Destination host unreachable » renvoyé par 10.20.1.153, 4 correspondances sur la ligne `deny` 155) |
 | J3-T3 – PAT | OK : page `http://200.100.50.10` affichée depuis Bafoussam ; `show ip nat translations` : 10.20.1.10:1025 → 10.20.1.157:1025 ; ping Garoua → 200.100.50.10 réussi |
 | J3-T4 – VPN IPsec WAN 1 | OK : ISAKMP `QM_IDLE ACTIVE` des deux côtés ; IPsec esp-aes / esp-sha-hmac `ACTIVE`, 12 paquets encapsulés et 12 décapsulés sur R-DOUALA |
