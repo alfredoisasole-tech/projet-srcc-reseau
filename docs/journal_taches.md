@@ -39,15 +39,22 @@ Dernière mise à jour : 2026-12-15. Soutenance : 2026-12-18. Remise Moodle (dev
 | 19 | 2026-12-15 | Test J3-T6 (`02_test_J3-T6.sh`), preuves dans `docs/vm_linux/preuves/` | Réussi |
 | 20 | 2026-12-16 | Ajout de PC-DOUALA2, PC-BAFOUSSAM2, PC-GAROUA2 (le sujet exige au moins 2 PC par site), à la main dans Packet Tracer : PC-PT, port Fa0/2 du switch de l'agence (VLAN 10), DHCP. `01_topologie.js` mis à jour | Fait : 10.20.0.11, 10.20.1.11, 10.20.1.71 ; ping 4/4 de PC-DOUALA2 vers 200.100.50.10. Captures `J1_topologie_2PC_par_site.jpg`, `J2_PC-DOUALA2_DHCP_ping_FAI.jpg` |
 | 21 | 2026-12-16 | Schéma Visio : 3 PC ajoutés, symbole pare-feu (ACL sur R-SIEGE-YAOUNDE) et zone « DMZ protégée » autour de SRV-WEB-DMZ | Fait |
+| 22 | 2026-12-16 | Domaine mail de SRV-MAIL passé de `cep.local` à `cep.cm` (adresses `.local` refusées par le client mail PT), maquette enregistrée | Fait ; envoi SMTP/POP3 entre sites à réaliser par le groupe (saisie des mots de passe) |
+| 23 | 2026-12-16 | Capture HTTP/HTTPS annotée par couche (`docs/vm_linux/annoter_capture.py` → `preuves/capture_annotee_HTTP_HTTPS.png`) | Fait |
+| 24 | 2026-12-16 | Gantt réel (`docs/gestion_projet/Planning_Reel_CEP_6Etudiants.gan`) à partir du prévisionnel du groupe | Fait, à valider par la cheffe de projet |
+| 25 | 2026-12-16 | Cahier de recette Word/PDF, 14 tests avec preuves (`docs/livrables/Cahier_de_recette_CEP.*`) | Fait : 13 OK, 1 à faire (messagerie) |
+| 26 | 2026-12-16 | Rapport complété (gestion de projet, carte des services, ACL et flux, lecture par couche) et exporté en Word/PDF (`docs/livrables/Rapport_Projet_CEP.*`) ; ZIP de remise | Fait |
 
 ## Comptes de messagerie (SRV-MAIL, labo)
 
+Domaine passé de `cep.local` à `cep.cm` le 16/12 : le client mail de Packet Tracer refuse les adresses en `.local`. Le DNS reste `cep.local`.
+
 | Compte | Mot de passe |
 |---|---|
-| `siege@cep.local` | `siege123` |
-| `douala@cep.local` | `douala123` |
-| `bafoussam@cep.local` | `bafoussam123` |
-| `garoua@cep.local` | `garoua123` |
+| `siege@cep.cm` | `siege123` |
+| `douala@cep.cm` | `douala123` |
+| `bafoussam@cep.cm` | `bafoussam123` |
+| `garoua@cep.cm` | `garoua123` |
 
 ## Résultats des tests
 
@@ -77,7 +84,7 @@ Preuves : sorties `show` dans `docs/tests/<équipement>.txt`, captures dans `doc
 5. **Mot-clé `log` dans les ACL** : refusé par PT. Retiré dans `configs/R-SIEGE-YAOUNDE.txt` et réinséré par numéro de séquence.
 6. **Lecture des sorties par script** : `getOutput()` a un tampon limité ; les longues sorties (`show running-config`, `show ip route` du Siège, `show crypto ipsec sa`) sont tronquées. Les `running-config` ont donc été exportées par l'interface (Config > Export) et les SA IPsec capturées à l'écran.
 7. **Conséquence voulue de l'ACL `ACL_FILTER_AGENCES`** : la ligne `deny 10.20.0.0/16 → 10.20.0.0/16` bloque aussi les réponses ICMP. Depuis R-SIEGE-YAOUNDE, les pings vers les agences (test J1) échouent désormais. Pour les rejouer, ajouter temporairement `permit icmp any any echo-reply` avant la ligne 155, ou retirer l'`access-group` le temps du test.
-8. **Messagerie (16/12)** : le client mail des PC Packet Tracer refuse `douala@cep.local` (« Invalid email address entered ») et accepte `douala@cep.cm`. Le test SMTP/POP3 entre sites n'est donc pas encore prouvé. À décider : passer le domaine de SRV-MAIL et des 4 comptes en `cep.cm` (le DNS reste `cep.local`). La saisie du mot de passe de chaque compte dans le client mail est laissée au groupe.
+8. **Messagerie (16/12)** : le client mail des PC Packet Tracer refuse `douala@cep.local` (« Invalid email address entered ») et accepte `douala@cep.cm`. Corrigé le 16/12 : domaine de SRV-MAIL passé en `cep.cm` (le DNS reste `cep.local`). L'envoi Douala → Garoua avec réception POP3 reste à faire. La saisie du mot de passe de chaque compte dans le client mail est laissée au groupe.
 
 ## Scripts de module Packet Tracer (`docs/pt_scripts/`)
 
@@ -110,4 +117,4 @@ Le module de script doit avoir les privilèges Application, Simulation, Get/Chan
 
 ## Étapes suivantes
 
-1. Restent : Gantt, rapport, dépôt Moodle avant le 17/12 à 23:58 (VM J3-T6 et schéma : faits le 15/12).
+1. Restent : envoi de mail Douala → Garoua (mots de passe à saisir par le groupe) puis capture R14 du cahier de recette ; PowerPoint (20 slides) ; test d'ouverture du .pkt sur le poste de soutenance (PT 9 contre 8.x) ; dépôt Moodle avant le 17/12 à 23:58.
