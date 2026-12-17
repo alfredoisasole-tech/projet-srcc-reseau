@@ -61,4 +61,4 @@ Un fichier prêt à l'emploi « Planning_Previsionnel_CEP_6Etudiants.gan » est 
 
 - **3. Exporter le planning prévisionnel : **Cliquez sur Projet > Exporter > Image PNG (« Gantt_Previsionnel_CEP.png ») et sauvegardez une copie du fichier sous « Planning_Reel_CEP_6Etudiants.gan » que vous mettrez à jour au Jour 4 pour illustrer les écarts réels.
 
-UCAC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /
+ULC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /

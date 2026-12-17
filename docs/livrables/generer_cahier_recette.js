@@ -55,7 +55,7 @@ const TESTS = [
   ["R06", "J2", "DHCP centralisé et relais", "PC en DHCP ; ping vers Internet", "Bail du bon pool, passerelle et DNS 10.20.1.98", "7 PC servis (ex. PC-DOUALA2 10.20.0.11) ; ping 4/4", "J2_PC-DOUALA2_DHCP_ping_FAI.jpg", "OK"],
   ["R07", "J3", "DNS et intranet en DMZ", "Navigateur : http://intranet.cep.local", "Portail affiché depuis une agence", "Portail affiché depuis PC-GAROUA1", "J3_intranet_depuis_PC-GAROUA1.jpg", "OK"],
   ["R08", "J3-T1", "SSH v2, Telnet interdit", "ssh -l admin_cep 10.20.1.169 ; telnet 10.20.1.169 (PC-ADMIN)", "SSH accepté, Telnet refusé", "Invite R-SIEGE-YAOUNDE# ; Telnet coupé", "J3-T1_*.png", "OK"],
-  ["R09", "J3-T2", "ACL agences", "Ping PC-GAROUA1 → PC-SIEGE1 ; show access-lists", "Refusé ; services autorisés", "Refusé, 4 correspondances ligne 155 ; intranet accessible", "docs/tests/R-SIEGE-YAOUNDE.txt", "OK"],
+  ["R09", "J3-T2", "ACL agences", "Ping PC-GAROUA1 et PC-DOUALA1 → PC-SIEGE1 ; ping DOUALA1 → SRV-MAIL", "Refusé ; services autorisés", "Refusé (Garoua et Douala, après ajout des ACL en sortie le 17/12) ; intranet accessible", "R-SIEGE-YAOUNDE.txt, J3-T2_ACL_Douala_*.jpg", "OK"],
   ["R10", "J3-T3", "PAT", "Page http://200.100.50.10 ; show ip nat translations", "Traduction vers 10.20.1.157", "10.20.1.10:1025 → 10.20.1.157:1025", "docs/tests/R-SIEGE-YAOUNDE.txt", "OK"],
   ["R11", "J3-T4", "VPN IPsec Siège – Douala", "show crypto isakmp sa ; show crypto ipsec sa", "ISAKMP ACTIVE, paquets chiffrés", "QM_IDLE ACTIVE ; 12 encapsulés / 12 décapsulés", "J3-T4_ipsec_sa_R-DOUALA_*.jpg", "OK"],
   ["R12", "J3-T5", "Bonus : bascule Douala", "Coupure de S0/0/0 au Siège, puis rétablissement", "Routes flottantes, VPN de secours, retour OSPF", "S [120/0] via .162 ; tunnel de secours ACTIVE ; OSPF FULL au retour", "J3-T5_*.jpg", "OK"],
@@ -83,7 +83,11 @@ bloc("R05 · Route par défaut redistribuée (R-GAROUA)", null, [code(garoua.fil
 bloc("R06 · DHCP relayé et accès Internet (PC-DOUALA2)", "Adresse 10.20.0.11 obtenue par DHCP depuis SRV-DHCP (Siège), puis ping 4/4 vers SRV-PUBLIC-FAI.", [img("docs/tests/captures/J2_PC-DOUALA2_DHCP_ping_FAI.jpg", 520)]);
 bloc("R07 · Intranet en DMZ depuis Garoua", null, [img("docs/tests/captures/J3_intranet_depuis_PC-GAROUA1.jpg", 560)]);
 bloc("R08 · SSH v2 accepté, Telnet refusé", null, [img("docs/tests/captures/J3-T1_ssh_PC-ADMIN_ok.png", 200), img("docs/tests/captures/J3-T1_telnet_refuse.png", 430)]);
-bloc("R09 · ACL_FILTER_AGENCES : compteurs", "La ligne 155 (deny interne vers interne) a bloqué 4 paquets lors du ping Garoua → Siège ; les services autorisés (DNS, DHCP, web) ont leurs propres correspondances.", [code(siege.filter((l) => /^\s+(80|100|140|155|160) /.test(l)))]);
+bloc("R09 · ACL_FILTER_AGENCES : compteurs", "La ligne 155 (deny interne vers interne) a bloqué 4 paquets lors du ping Garoua → Siège ; les services autorisés (DNS, DHCP, web) ont leurs propres correspondances.", [code(siege.filter((l) => /^\s+(80|100|140|155|160) /.test(l))),
+  p("Depuis Douala, le trafic arrive par le VPN et contournait l'ACL d'entrée : le 17/12 les pings passaient. Après ajout d'ACL_LAN_OUT et ACL_SRV_OUT en sortie, ils sont refusés. La capture montre avant puis après."),
+  img("docs/tests/captures/J3-T2_ACL_Douala_avant_apres.jpg", 430),
+  p("Intranet toujours accessible depuis Douala ; DHCP et messagerie du Siège fonctionnels :"),
+  img("docs/tests/captures/J3_intranet_depuis_PC-DOUALA1.jpg", 560), img("docs/tests/captures/J3_PC-SIEGE1_DHCP_mail_apres_ACL.jpg", 560)]);
 bloc("R10 · Traduction PAT", null, [code(siege.filter((l) => l.includes("200.100.50.10") || l.startsWith("Pro ")))]);
 bloc("R11 · VPN IPsec Siège – Douala", null, [img("docs/tests/captures/J3-T4_ipsec_sa_R-DOUALA_1.jpg", 560), img("docs/tests/captures/J3-T4_ipsec_sa_R-DOUALA_2.jpg", 560)]);
 bloc("R12 · Bascule bonus Douala", "1) WAN 1 coupé : routes flottantes AD 120 ; 2) VPN de secours et PAT actifs ; 3) WAN 1 rétabli : retour OSPF.", [
@@ -105,7 +109,7 @@ const doc = new Document({
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ children: ["Page ", PageNumber.CURRENT], font: FONT, size: 16, color: "7F7F7F" })] })] }) },
     children: [
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: "Cahier de recette — Réseau Microfinance Cam-Épargne Plus", font: FONT })] }),
-      p("Maquette Cisco Packet Tracer CEP_Topologie.pkt et VM Linux CEP-VM-Intranet. Recette réalisée les 15 et 16/12/2026. 13 tests sur 14 réussis ; la messagerie entre sites reste à prouver."),
+      p("Maquette Cisco Packet Tracer CEP_Topologie.pkt et VM Linux CEP-VM-Intranet. Équipe Dabare-Technology, ULC-ICAM. Recette réalisée du 15 au 17/12/2026. 13 tests sur 14 réussis ; la messagerie entre sites reste à prouver."),
       synthese,
       new Paragraph({ children: [new PageBreak()] }),
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: "Preuves", font: FONT })] }),

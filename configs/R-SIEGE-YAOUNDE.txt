@@ -146,6 +146,28 @@ interface GigabitEthernet0/0.30
  ip access-group ACL_DMZ_IN in
  exit
 !
+! ---- ACL en sortie : le trafic dechiffre du VPN ne repasse pas par ACL_FILTER_AGENCES ----
+ip access-list extended ACL_LAN_OUT
+ permit ip 10.20.1.96 0.0.0.31 any
+ permit ip 10.20.1.168 0.0.0.7 any
+ deny ip 10.20.0.0 0.0.255.255 any
+ permit ip any any
+ip access-list extended ACL_SRV_OUT
+ permit ip 10.20.0.128 0.0.0.127 any
+ permit ip 10.20.1.168 0.0.0.7 any
+ permit ip 10.20.1.112 0.0.0.15 any
+ permit udp any host 10.20.1.98 eq domain
+ permit tcp any host 10.20.1.98 eq domain
+ permit udp any host 10.20.1.99 eq bootps
+ permit tcp any host 10.20.1.100 eq smtp
+ permit tcp any host 10.20.1.100 eq pop3
+ deny ip 10.20.0.0 0.0.255.255 any
+ permit ip any any
+interface GigabitEthernet0/0.10
+ ip access-group ACL_LAN_OUT out
+interface GigabitEthernet0/0.20
+ ip access-group ACL_SRV_OUT out
+!
 ! ---- PAT (acces Internet) ----
 ip access-list extended ACL_NAT_PAT
  deny ip 10.20.0.0 0.0.255.255 10.20.0.0 0.0.255.255

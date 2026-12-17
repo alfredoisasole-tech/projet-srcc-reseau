@@ -93,7 +93,7 @@ STYLE = {  # couleur, epaisseur (pt), tirets
 }
 
 TITRE = "Microfinance Cam-Épargne Plus (CEP) — Architecture réseau multi-sites"
-SOUS_TITRE = "Groupe Dabare-Technology — UCAC-ICAM — Maquette Cisco Packet Tracer — Décembre 2026"
+SOUS_TITRE = "Groupe Dabare-Technology — ULC-ICAM — Maquette Cisco Packet Tracer — Décembre 2026"
 LEGENDE = [("serie", "Liaison série WAN (HWIC-2T)"), ("serie2", "Liaison de secours WAN 5 (bonus)"),
            ("trunk", "Trunk 802.1Q (router-on-a-stick)"), ("eth", "Ethernet (accès / FAI)"),
            ("fw", "Fonction pare-feu portée par le routeur du Siège")]

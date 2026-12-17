@@ -97,4 +97,4 @@ Conformément aux consignes d'organisation pour un groupe de 6 étudiants, le r�
 | **Système ****&**** Virtualisation** | 1 Machine Virtuelle Linux (Debian 12 ou Ubuntu 22.04 LTS — 1 vCPU, 1 Go RAM, 10 Go disque). | Déploiement d'Apache2 avec certificat TLS OpenSSL pour intranet.cep.local et analyse de trames HTTP/HTTPS. |
 | **Outils Logiciels** | Cisco Packet Tracer 8.x, MS Visio (ou draw.io), GanttProject, Wireshark / tshark, MS Word & PowerPoint. | Simulation réseau, schémas d'architecture, diagrammes de Gantt, capture protocolaire et livrables finaux. |
 
-UCAC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /
+ULC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /

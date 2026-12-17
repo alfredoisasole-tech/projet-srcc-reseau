@@ -49,4 +49,4 @@ Le cahier des charges demande de déployer OSPF (zone 0) entre les routeurs de C
 | **POOL_BAFOUSSAM** | Agence Bafoussam (VLAN 10) | 10.20.1.1 | 10.20.1.98 | 10.20.1.10 | 255.255.255.192 | 50 |
 | **POOL_GAROUA** | Agence Garoua (VLAN 10) | 10.20.1.65 | 10.20.1.98 | 10.20.1.70 | 255.255.255.224 | 25 |
 
-UCAC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /
+ULC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /

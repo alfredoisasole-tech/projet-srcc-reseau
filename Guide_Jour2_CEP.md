@@ -53,4 +53,4 @@ Branchez le serveur SRV-DHCP sur le port FastEthernet0/12 de SW-SIEGE-YAOUNDE (V
 | **J2-T4** | Attribution DHCP relayée | Sur 1 PC de chaque site : Desktop > IP Configuration > cocher DHCP | Obtention automatique d'une IP valide dans le sous-réseau du site + GW + DNS 10.20.1.98. |
 | **J2-T5** | Connectivité intersites avant les ACL J3 | Depuis un PC de Garoua : ping vers l’adresse DHCP réelle d’un PC de Douala. Depuis le routeur du siège : ping 10.20.1.158. | Les deux tests répondent. La sortie Internet depuis un PC sera validée après le PAT (J3). |
 
-UCAC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /
+ULC-ICAM • Livrable Projet Réseau & Couches Hautes • Page  /

@@ -157,3 +157,7 @@ Avec la ligne `deny` d'`ACL_FILTER_AGENCES`, le ping du point 6.1 vers les agenc
 - Configurations réelles exportées : `docs/running-config/`
 - Sorties de test : `docs/tests/`
 - Détail des tâches, résultats et contournements : `docs/journal_taches.md`
+
+## ACL en sortie au Siège (ajout du 17/12)
+
+Le trafic déchiffré du VPN ne repasse pas par `ACL_FILTER_AGENCES`. `ACL_LAN_OUT` (Gig0/0.10) et `ACL_SRV_OUT` (Gig0/0.20) filtrent en sortie ; elles sont dans `configs/R-SIEGE-YAOUNDE.txt`. Vérification : `ping 10.20.0.135` depuis PC-DOUALA1 doit répondre « Destination host unreachable ».
