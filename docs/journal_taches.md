@@ -46,6 +46,7 @@ Dernière mise à jour : 2026-12-17. Soutenance : 2026-12-18. Remise Moodle (dev
 | 26 | 2026-12-16 | Rapport complété (gestion de projet, carte des services, ACL et flux, lecture par couche) et exporté en Word/PDF (`docs/livrables/Rapport_Projet_CEP.*`) ; ZIP de remise | Fait |
 | 27 | 2026-12-17 | Test depuis PC-DOUALA1 : le trafic du VPN contournait `ACL_FILTER_AGENCES` (LAN du Siège et serveur mail joignables). Ajout de `ACL_LAN_OUT` (Gig0/0.10) et `ACL_SRV_OUT` (Gig0/0.20) en sortie | Corrigé et vérifié : pings refusés, DHCP et intranet OK. Capture `J3-T2_ACL_Douala_avant_apres.jpg` |
 | 28 | 2026-12-17 | Nom de l’établissement mis à `ULC-ICAM` partout ; Gantt réel refait sur le nouveau prévisionnel ; rapport, cahier de recette, PowerPoint (15 diapositives) et ZIP regénérés | Fait ; dépôt Moodle à faire par le groupe |
+| 29 | 2026-12-17 | Test de messagerie réalisé à la main : envoi `douala@cep.cm` → `garoua@cep.cm`, réception POP3 sur PC-GAROUA1 | Réussi ; recette 14/14. Captures `J3_mail_*.png` |
 
 ## Comptes de messagerie (SRV-MAIL, labo)
 

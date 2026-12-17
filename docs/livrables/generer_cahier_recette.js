@@ -60,7 +60,7 @@ const TESTS = [
   ["R11", "J3-T4", "VPN IPsec Siège – Douala", "show crypto isakmp sa ; show crypto ipsec sa", "ISAKMP ACTIVE, paquets chiffrés", "QM_IDLE ACTIVE ; 12 encapsulés / 12 décapsulés", "J3-T4_ipsec_sa_R-DOUALA_*.jpg", "OK"],
   ["R12", "J3-T5", "Bonus : bascule Douala", "Coupure de S0/0/0 au Siège, puis rétablissement", "Routes flottantes, VPN de secours, retour OSPF", "S [120/0] via .162 ; tunnel de secours ACTIVE ; OSPF FULL au retour", "J3-T5_*.jpg", "OK"],
   ["R13", "J3-T6", "HTTPS sur la VM Linux", "Capture tshark HTTP puis HTTPS ; curl -I", "HTTP lisible, HTTPS chiffré, redirection 301", "CEP-FIN-2026 en clair en HTTP, 0 fois en HTTPS ; 301", "capture_annotee_HTTP_HTTPS.png", "OK"],
-  ["R14", "J3", "Messagerie entre sites", "Envoi douala@cep.cm → garoua@cep.cm, réception POP3", "Mail reçu à Garoua", "Domaine passé en cep.cm ; envoi à réaliser (saisie des mots de passe par l'équipe)", "À capturer", "À FAIRE"],
+  ["R14", "J3", "Messagerie entre sites", "Envoi douala@cep.cm → garoua@cep.cm (SMTP), réception POP3", "Mail reçu à Garoua", "Send Success à Douala ; mail reçu à Garoua", "J3_mail_*.png", "OK"],
 ];
 
 const W = [800, 900, 1900, 2900, 2600, 2900, 2100, 900];
@@ -93,7 +93,7 @@ bloc("R11 · VPN IPsec Siège – Douala", null, [img("docs/tests/captures/J3-T4
 bloc("R12 · Bascule bonus Douala", "1) WAN 1 coupé : routes flottantes AD 120 ; 2) VPN de secours et PAT actifs ; 3) WAN 1 rétabli : retour OSPF.", [
   img("docs/tests/captures/J3-T5_1_WAN1_coupe_routes_AD120.jpg", 560), img("docs/tests/captures/J3-T5_2_VPN_secours_et_PAT.jpg", 560), img("docs/tests/captures/J3-T5_3_WAN1_retabli.jpg", 560)]);
 bloc("R13 · HTTP contre HTTPS (capture annotée)", null, [img("docs/vm_linux/preuves/capture_annotee_HTTP_HTTPS.png", 640), code(fs.readFileSync(T("docs/vm_linux/preuves/redirection_apres_restauration.txt"), "utf8").split(/\r?\n/).filter(Boolean))]);
-bloc("R14 · Messagerie entre sites (à faire)", "Le client mail de Packet Tracer refuse les adresses en .local : le domaine de SRV-MAIL est passé en cep.cm (16/12). Reste à configurer Desktop > Email sur PC-DOUALA1 et PC-GAROUA1 (serveurs 10.20.1.100, comptes douala et garoua), envoyer un mail de Douala vers Garoua puis faire Receive à Garoua, et coller ici la capture.", []);
+bloc("R14 · Messagerie entre sites", "Test du 17/12 : envoi SMTP depuis PC-DOUALA1 puis réception POP3 sur PC-GAROUA1, serveur SRV-MAIL 10.20.1.100. Domaine cep.cm, car le client mail de Packet Tracer refuse les adresses en .local.", [img("docs/tests/captures/J3_mail_envoi_PC-DOUALA1.png", 330), img("docs/tests/captures/J3_mail_reception_PC-GAROUA1.png", 330)]);
 
 const doc = new Document({
   styles: {
@@ -109,7 +109,7 @@ const doc = new Document({
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ children: ["Page ", PageNumber.CURRENT], font: FONT, size: 16, color: "7F7F7F" })] })] }) },
     children: [
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: "Cahier de recette — Réseau Microfinance Cam-Épargne Plus", font: FONT })] }),
-      p("Maquette Cisco Packet Tracer CEP_Topologie.pkt et VM Linux CEP-VM-Intranet. Équipe Dabare-Technology, ULC-ICAM. Recette réalisée du 15 au 17/12/2026. 13 tests sur 14 réussis ; la messagerie entre sites reste à prouver."),
+      p("Maquette Cisco Packet Tracer CEP_Topologie.pkt et VM Linux CEP-VM-Intranet. Équipe Dabare-Technology, ULC-ICAM. Recette réalisée du 15 au 17/12/2026. 14 tests sur 14 réussis."),
       synthese,
       new Paragraph({ children: [new PageBreak()] }),
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: "Preuves", font: FONT })] }),

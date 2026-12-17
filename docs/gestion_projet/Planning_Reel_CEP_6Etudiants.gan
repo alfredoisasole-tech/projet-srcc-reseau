@@ -31,11 +31,11 @@
     <task id="9" name="Bonus double lien flottant" start="2026-12-15" duration="1" complete="100" priority="1" meeting="false" expand="true" color="#4477aa" />
     <task id="10" name="SSH, ACL, PAT et VPN IPsec" start="2026-12-15" duration="3" complete="100" priority="1" meeting="false" expand="true" color="#4477aa">
       </task>
-    <task id="11" name="DNS, web DMZ et messagerie" start="2026-12-15" duration="1" complete="80" priority="1" meeting="false" expand="true" color="#4477aa">
+    <task id="11" name="DNS, web DMZ et messagerie" start="2026-12-15" duration="3" complete="100" priority="1" meeting="false" expand="true" color="#4477aa">
       </task>
     <task id="12" name="VM Linux, Apache2 et HTTPS" start="2026-12-15" duration="1" complete="100" priority="1" meeting="false" expand="true" color="#4477aa">
       </task>
-    <task id="13" name="J3 - Sécurité et services" start="2026-12-17" duration="0" complete="90" priority="1" meeting="true" expand="true" color="#4477aa" />
+    <task id="13" name="J3 - Sécurité et services" start="2026-12-17" duration="0" complete="100" priority="1" meeting="true" expand="true" color="#4477aa" />
     <task id="21" name="Corrections : 2e PC par agence, pare-feu Visio, domaine mail" start="2026-12-16" duration="1" complete="100" priority="1" meeting="false" expand="true" color="#4477aa" />
     <task id="22" name="Correction ACL : accès Douala vers le Siège par le VPN" start="2026-12-17" duration="1" complete="100" priority="1" meeting="false" expand="true" color="#4477aa" />
     <task id="14" name="Captures Wireshark HTTP/HTTPS" start="2026-12-15" duration="2" complete="100" priority="1" meeting="false" expand="true" color="#4477aa">
